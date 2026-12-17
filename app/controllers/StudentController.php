@@ -18,10 +18,28 @@ class StudentController {
         $this->classModel = new ClassModel($this->db);
     }
     public function index() {
-        $selected_class = isset($_GET['class_code']) ? $_GET['class_code'] : null;
-        $students = $this->studentModel->all($selected_class);
-        $classes  = $this->classModel->all();
-        require_once __DIR__ . '/../views/students/index.php';
+
+    // Nhận mã lớp từ form tìm kiếm
+    $selected_class = trim(
+        (string) ($_GET['class_code'] ?? '')
+    );
+
+    // Nhận từ khóa tìm kiếm theo tên hoặc MSSV
+    $keyword = trim(
+        (string) ($_GET['keyword'] ?? '')
+    );
+
+    // Gọi Model để lấy sinh viên phù hợp
+    $students = $this->studentModel->all(
+        $selected_class,
+        $keyword
+    );
+
+    // Lấy danh sách lớp để hiển thị trong bộ lọc
+    $classes = $this->classModel->all();
+
+    // Hiển thị danh sách sinh viên
+    require_once __DIR__ . '/../views/students/index.php';
     }
     public function detail($id) {
         $student = $this->studentModel->findById($id);
